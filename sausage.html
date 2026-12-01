@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>SAUSAGE SURVIVAL</title>
+<style>
+body {
+  margin: 0;
+  background: #171717;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: orange; }
+canvas {
+  background: #c9a879;
+  border: 5px solid #75451f;
+  border-radius: 12px;
+  max-width: 95vw;
+}
+</style>
+</head>
+<body>
+
+<h1>🌭 SAUSAGE SURVIVAL 🌭</h1>
+<p>WASD / ARROW KEYS to move. Don't get eaten!</p>
+
+<canvas id="game" width="800" height="500"></canvas>
+<h2 id="score">Score: 0</h2>
+<h3 id="health">Health: ❤️❤️❤️</h3>
+<p id="message">ESCAPE THE CHEF!</p>
+<button onclick="restart()">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let player, chef, fork, items;
+let score, health, gameOver, frame;
+
+document.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+});
+document.addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+function restart() {
+  player = {x:400,y:250,size:20,speed:4};
+  chef = {x:80,y:80,speed:1.5};
+  fork = {x:700,y:400,speed:2};
+  items = [];
+  score = 0;
+  health = 3;
+  gameOver = false;
+  frame = 0;
+  document.getElementById("message").textContent = "ESCAPE THE CHEF!";
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x,player.y);
+  ctx.rotate(-Math.PI/2);
+
+  ctx.fillStyle = "#b94b20";
+  ctx.beginPath();
+  ctx.roundRect(-25,-12,50,24,12);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffddbb";
+  ctx.fillRect(-19,-9,38,3);
+
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(-5,-3,5,0,Math.PI*2);
+  ctx.arc(8,-3,5,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+  ctx.arc(-5,-3,2,0,Math.PI*2);
+  ctx.arc(8,-3,2,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawChef() {
+  ctx.font = "55px Arial";
+  ctx.fillText("👨‍🍳",chef.x-25,chef.y+20);
+}
+
+function drawFork() {
+  ctx.font = "55px Arial";
+  ctx.fillText("🍴",fork.x-20,fork.y+20);
+}
+
+function spawnItem() {
+  if(Math.random()<0.025) {
+    items.push({
+      x:Math.random()*740+30,
+      y:Math.random()*440+30,
+      type:Math.random()<0.5?"🟡":"🔴"
+    });
+  }
+}
+
+function distance(a,b) {
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function update() {
+  if(gameOver) return;
+
+  frame++;
+
+  if(keys["w"]||keys["arrowup"]) player.y-=player.speed;
+  if(keys["s"]||keys["arrowdown"]) player.y+=player.speed;
+  if(keys["a"]||keys["arrowleft"]) player.x-=player.speed;
+  if(keys["d"]||keys["arrowright"]) player.x+=player.speed;
+
+  player.x=Math.max(25,Math.min(775,player.x));
+  player.y=Math.max(25,Math.min(475,player.y));
+
+  // Chef chases the sausage
+  let dx=player.x-chef.x;
+  let dy=player.y-chef.y;
+  let d=Math.hypot(dx,dy)||1;
+
+  chef.x+=dx/d*chef.speed;
+  chef.y+=dy/d*chef.speed;
+
+  // Fork patrols
+  fork.x+=Math.sin(frame/35)*fork.speed;
+  fork.y+=Math.cos(frame/40)*fork.speed;
+
+  if(distance(player,chef)<35) {
+    health--;
+    player.x=400;
+    player.y=250;
+    chef.x=50;
+    chef.y=50;
+    if(health<=0) endGame();
+  }
+
+  if(distance(player,fork)<30) {
+    health--;
+    fork.x=700;
+    fork.y=400;
+    if(health<=0) endGame();
+  }
+
+  spawnItem();
+
+  items=items.filter(item=>{
+    if(distance(player,item)<30) {
+      score+=10;
+      document.getElementById("message").textContent =
+        item.type==="🟡"?"MUSTARD POWER!":"KETCHUP POWER!";
+      return false;
+    }
+    return true;
+  });
+
+  if(frame%60===0) score++;
+
+  document.getElementById("score").textContent="Score: "+score;
+  document.getElementById("health").textContent=
+    "Health: "+"❤️".repeat(Math.max(0,health));
+}
+
+function draw() {
+  ctx.clearRect(0,0,800,500);
+
+  // Kitchen tiles
+  ctx.strokeStyle="#b79b70";
+  for(let x=0;x<800;x+=50) {
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,500);
+    ctx.stroke();
+  }
+  for(let y=0;y<500;y+=50) {
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(800,y);
+    ctx.stroke();
+  }
+
+  ctx.font="28px Arial";
+  ctx.fillText("🧂",80,450);
+  ctx.fillText("🥫",700,80);
+
+  items.forEach(item=>{
+    ctx.font="30px Arial";
+    ctx.fillText(item.type,item.x,item.y);
+  });
+
+  drawPlayer();
+  drawChef();
+  drawFork();
+
+  if(gameOver) {
+    ctx.fillStyle="rgba(0,0,0,0.7)";
+    ctx.fillRect(0,0,800,500);
+    ctx.fillStyle="white";
+    ctx.textAlign="center";
+    ctx.font="55px Arial";
+    ctx.fillText("YOU GOT EATEN!",400,220);
+    ctx.font="30px Arial";
+    ctx.fillText("Final Score: "+score,400,275);
+    ctx.fillText("Press RESTART to try again",400,325);
+    ctx.textAlign="left";
+  }
+}
+
+function endGame() {
+  gameOver=true;
+  document.getElementById("message").textContent=
+    "OH NO! THE SAUSAGE GOT EATEN!";
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+restart();
+loop();
+</script>
+</body>
+</html>
