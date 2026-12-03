@@ -1,0 +1,83 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #171717;
+  font-family: Arial, sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  color: white;
+  z-index: 2;
+  text-shadow: 2px 2px 4px black;
+}
+
+#ui h1 {
+  color: orange;
+  font-size: 26px;
+}
+
+#ui p {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#help {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  color: white;
+  z-index: 2;
+  text-shadow: 2px 2px black;
+}
+
+#startScreen,
+#gameOver {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 5;
+}
+
+#startScreen h1,
+#gameOver h1 {
+  color: orange;
+  font-size: clamp(28px, 6vw, 55px);
+}
+
+button {
+  padding: 16px 35px;
+  border: none;
+  border-radius: 12px;
+  background: orange;
+  color: black;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: gold;
+  transform: scale(1.05);
+}
+
+.hidden {
+  display: none !important;
+}
